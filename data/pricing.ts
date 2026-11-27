@@ -1,7 +1,7 @@
 /**
  * Plan prices shown on yourforce.io (product pages, cards and Google structured data).
  * The prices are set in each product's Super admin → Plans; `livePricing` reads them from the product's /api/plans
- * and refreshes every 10 minutes. The copy below is only the fallback for when a product can't be reached.
+ * and refreshes every hour (often enough for prices, and it keeps the pages cached). The copy below is only the fallback for when a product can't be reached.
  * Prices are in PKR per month; yearly is the price for a full year paid up front.
  */
 
@@ -42,7 +42,7 @@ export async function livePricing(slug: string): Promise<ProductPricing | undefi
   const fallback = pricing[slug];
   if (!fallback) return undefined;
   try {
-    const res = await fetch(`${new URL(fallback.detailsHref).origin}/api/plans`, { next: { revalidate: 600 }, signal: AbortSignal.timeout(10000) });
+    const res = await fetch(`${new URL(fallback.detailsHref).origin}/api/plans`, { next: { revalidate: 3600 }, signal: AbortSignal.timeout(10000) });
     if (!res.ok) return fallback;
     const plans = ((await res.json()) as { plans?: unknown[] }).plans?.filter(isPlan);
     return plans?.length ? { ...fallback, plans } : fallback;
